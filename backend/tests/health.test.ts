@@ -1,6 +1,8 @@
 import { expect } from "chai";
+import express from "express";
 import request from "supertest";
 import { createApp } from "../src/app.ts";
+import { errorHandler } from "../src/middleware/errorHandler.ts";
 
 describe("API foundation", (): void => {
   const app = createApp("http://localhost:5173");
@@ -38,5 +40,37 @@ describe("API foundation", (): void => {
       .send({ content: "a".repeat(1024 * 1024) });
     expect(response.status).to.equal(413);
     expect(response.body.error.code).to.equal("BODY_TOO_LARGE");
+  });
+
+  for (const [header, value] of [
+    ["Content-Type", "application/json; charset=iso-8859-1"],
+    ["Content-Encoding", "unsupported"]
+  ] as const) {
+    it(`rejects unsupported ${header}`, async (): Promise<void> => {
+      const response = await request(app)
+        .post("/api/missing")
+        .set("Content-Type", "application/json")
+        .set(header, value)
+        .send('{"test":true}');
+      expect(response.status).to.equal(415);
+      expect(response.body).to.deep.equal({
+        success: false,
+        error: { message: "Unsupported charset or content encoding", code: "UNSUPPORTED_MEDIA_TYPE" }
+      });
+    });
+  }
+
+  it("returns a safe 500 response for unexpected errors", async (): Promise<void> => {
+    const failingApp = express();
+    failingApp.get("/", (_req, _res, next): void => {
+      next(new Error("private details"));
+    });
+    failingApp.use(errorHandler);
+    const response = await request(failingApp).get("/");
+    expect(response.status).to.equal(500);
+    expect(response.body).to.deep.equal({
+      success: false,
+      error: { message: "Internal server error", code: "INTERNAL_SERVER_ERROR" }
+    });
   });
 });

@@ -27,6 +27,18 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, _ne
     return;
   }
 
+  if (
+    error instanceof Error &&
+    "type" in error &&
+    (error.type === "charset.unsupported" || error.type === "encoding.unsupported")
+  ) {
+    res.status(415).json({
+      success: false,
+      error: { message: "Unsupported charset or content encoding", code: "UNSUPPORTED_MEDIA_TYPE" }
+    });
+    return;
+  }
+
   logger.error({ errorName: error instanceof Error ? error.name : "UnknownError" }, "Unhandled request error");
   res.status(500).json({
     success: false,

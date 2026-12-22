@@ -15,6 +15,9 @@ Copy-Item .env.example .env
 Edit `backend/.env` locally and set `MONGODB_URI` to your Atlas connection string,
 including the database name. Configure Atlas database access and network access for
 your machine. Do not share or commit your URI or `.env` file.
+By default, the backend uses system DNS. If your network requires other DNS
+resolvers, set the optional `DNS_SERVERS` variable to comma-separated resolver
+IP addresses in `backend/.env`; this changes DNS resolution for the Node process.
 
 ```powershell
 npm run dev

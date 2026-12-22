@@ -1,12 +1,7 @@
-import dns from 'node:dns';
-
-dns.setServers(['8.8.8.8', '1.1.1.1']);
-
-// Other imports and server initialization
-
 import "dotenv/config";
 import { createApp } from "./app.ts";
 import { connectDatabase } from "./config/database.ts";
+import { configureDns } from "./config/dns.ts";
 import { logger } from "./utils/logger.ts";
 
 async function startServer(): Promise<void> {
@@ -20,6 +15,7 @@ async function startServer(): Promise<void> {
     return;
   }
 
+  configureDns(process.env.DNS_SERVERS);
   await connectDatabase(mongoUri);
   logger.info("Connected to MongoDB");
   const server = createApp(clientOrigin).listen(port, (): void => {
