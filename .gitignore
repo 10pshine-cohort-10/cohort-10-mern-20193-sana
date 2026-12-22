@@ -6,3 +6,6 @@ coverage/
 .env.*
 !.env.example
 *.tsbuildinfo
+master
+00-MASTER-PROMPT.md
+.github/instructions.md
