@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+.scannerwork/
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+master
+00-MASTER-PROMPT.md
+.github/instructions.md
