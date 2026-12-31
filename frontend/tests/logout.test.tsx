@@ -29,11 +29,16 @@ test("an expired session redirects to login when the user signs out", async (): 
     if (config.url === "/auth/me") {
       return response(config, { success: true, data: { id: "123", name: "Example", email: "example@example.com" } });
     }
+    if (config.url === "/notes") {
+      return response(config, { success: true, data: [] });
+    }
     throw new AxiosError("Unauthorized", "ERR_BAD_REQUEST", config, undefined, response(config, {}, 401));
   });
 
   render(<App />);
   expect(await screen.findByRole("heading", { name: "Welcome, Example" })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Profile" }));
+  expect(await screen.findByRole("heading", { name: "User profile" })).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
   expect(await screen.findByRole("heading", { name: "Sign in" })).toBeInTheDocument();
   expect(window.location.pathname).toBe("/login");
